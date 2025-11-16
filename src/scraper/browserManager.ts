@@ -1,16 +1,31 @@
-import puppeteer, { Browser, Page } from 'puppeteer';
+import puppeteer, { Browser, Page, BrowserContext } from 'puppeteer';
+import { exec } from 'child_process';
+import { promisify } from 'util';
 import { randomDelay } from '../utils/helpers';
 import { config } from '../config';
+
+const execAsync = promisify(exec);
 
 export class BrowserManager {
   private browser: Browser | null = null;
   private pages: Page[] = [];
+  private contexts: BrowserContext[] = [];
 
   async launch(): Promise<void> {
     console.log('Launching browser in incognito mode...');
     
+    let executablePath = '';
+    try {
+      const { stdout } = await execAsync('which chromium');
+      executablePath = stdout.trim();
+      console.log(`Using Chromium at: ${executablePath}`);
+    } catch (error) {
+      console.log('Chromium not found in PATH, using default Puppeteer browser');
+    }
+    
     this.browser = await puppeteer.launch({
       headless: true,
+      executablePath: executablePath || undefined,
       args: [
         '--no-sandbox',
         '--disable-setuid-sandbox',
@@ -30,6 +45,10 @@ export class BrowserManager {
       throw new Error('Browser not launched');
     }
 
+    if (this.pages.length >= config.maxTabs) {
+      await this.closeOldestContext();
+    }
+
     const context = await this.browser.createBrowserContext();
     const page = await context.newPage();
     
@@ -42,7 +61,19 @@ export class BrowserManager {
     });
     
     this.pages.push(page);
+    this.contexts.push(context);
     return page;
+  }
+
+  async closeOldestContext(): Promise<void> {
+    if (this.contexts.length > 0 && this.pages.length > 0) {
+      const oldestContext = this.contexts.shift();
+      this.pages.shift();
+      
+      if (oldestContext) {
+        await oldestContext.close();
+      }
+    }
   }
 
   async humanMouseMove(page: Page): Promise<void> {
@@ -61,12 +92,12 @@ export class BrowserManager {
     
     await this.humanMouseMove(page);
     
-    await page.evaluate((distance: number) => {
+    await page.evaluate(`(function() {
       window.scrollBy({
-        top: distance,
+        top: ${scrollDistance},
         behavior: 'smooth'
       });
-    }, scrollDistance);
+    })()`);
     
     await randomDelay(minDelay, maxDelay);
   }
@@ -82,9 +113,15 @@ export class BrowserManager {
   async close(): Promise<void> {
     if (this.browser) {
       console.log('Closing browser...');
+      
+      for (const context of this.contexts) {
+        await context.close();
+      }
+      
       await this.browser.close();
       this.browser = null;
       this.pages = [];
+      this.contexts = [];
     }
   }
 }

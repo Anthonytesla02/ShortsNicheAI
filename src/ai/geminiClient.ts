@@ -8,7 +8,7 @@ export class GeminiClient {
 
   constructor(apiKey: string) {
     this.genAI = new GoogleGenerativeAI(apiKey);
-    this.model = this.genAI.getGenerativeModel({ model: config.geminiModel });
+    this.model = this.genAI.getGenerativeModel({ model: 'models/' + config.geminiModel });
   }
 
   async clusterVideos(videos: ShortVideo[]): Promise<NicheCluster[]> {

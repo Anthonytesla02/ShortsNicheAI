@@ -31,5 +31,5 @@ export const config = {
   
   outputDir: './output',
   
-  geminiModel: 'gemini-1.5-flash'
+  geminiModel: 'gemini-1.5-flash-latest'
 };

@@ -8,48 +8,48 @@ export class VideoScraper {
     try {
       await randomDelay(1000, 2000);
       
-      const videoData = await page.evaluate(() => {
-        const getTextContent = (selector: string): string => {
-          const element = document.querySelector(selector);
-          return element?.textContent?.trim() || '';
-        };
+      const videoData: any = await page.evaluate(`(function() {
+        function getText(selector) {
+          var element = document.querySelector(selector);
+          return element && element.textContent ? element.textContent.trim() : '';
+        }
 
-        const title = getTextContent('h2.title yt-formatted-string') || 
-                      getTextContent('#title h2') ||
-                      getTextContent('ytd-reel-player-overlay-renderer h2');
+        var title = getText('h2.title yt-formatted-string') || 
+                      getText('#title h2') ||
+                      getText('ytd-reel-player-overlay-renderer h2');
         
-        const channel = getTextContent('#channel-name a') ||
-                        getTextContent('ytd-channel-name a') ||
-                        getTextContent('#text.ytd-channel-name');
+        var channel = getText('#channel-name a') ||
+                        getText('ytd-channel-name a') ||
+                        getText('#text.ytd-channel-name');
         
-        const viewsText = getTextContent('#info-text span:first-child') ||
-                          getTextContent('.view-count');
+        var viewsText = getText('#info-text span:first-child') ||
+                          getText('.view-count');
         
-        const likesButton = document.querySelector('like-button-view-model button');
-        const likesText = likesButton?.getAttribute('aria-label') || '';
+        var likesButton = document.querySelector('like-button-view-model button');
+        var likesText = likesButton ? (likesButton.getAttribute('aria-label') || '') : '';
         
-        const timeAgoText = getTextContent('#info-text span:nth-child(2)') ||
-                            getTextContent('.ytd-reel-player-overlay-renderer time');
+        var timeAgoText = getText('#info-text span:nth-child(2)') ||
+                            getText('.ytd-reel-player-overlay-renderer time');
         
-        const description = getTextContent('#description') ||
-                            getTextContent('.ytd-reel-player-overlay-renderer #description-text');
+        var description = getText('#description') ||
+                            getText('.ytd-reel-player-overlay-renderer #description-text');
         
-        const audioElement = document.querySelector('a[href*="/hashtag/"]');
-        const audioName = audioElement?.textContent?.trim() || '';
+        var audioElement = document.querySelector('a[href*="/hashtag/"]');
+        var audioName = audioElement && audioElement.textContent ? audioElement.textContent.trim() : '';
         
-        const url = window.location.href;
+        var url = window.location.href;
         
         return {
-          title,
-          channel,
-          viewsText,
-          likesText,
-          timeAgoText,
-          description,
-          audioName,
-          url
+          title: title,
+          channel: channel,
+          viewsText: viewsText,
+          likesText: likesText,
+          timeAgoText: timeAgoText,
+          description: description,
+          audioName: audioName,
+          url: url
         };
-      });
+      })()`);
 
       if (!videoData.title) {
         return null;
@@ -92,19 +92,19 @@ export class VideoScraper {
     try {
       await randomDelay(500, 1000);
       
-      const urls = await page.evaluate(() => {
-        const links: string[] = [];
-        const relatedElements = document.querySelectorAll('a[href*="/shorts/"]');
+      const urls: string[] = await page.evaluate(`(function() {
+        var links = [];
+        var relatedElements = document.querySelectorAll('a[href*="/shorts/"]');
         
-        relatedElements.forEach((element) => {
-          const href = (element as HTMLAnchorElement).href;
-          if (href && !links.includes(href)) {
+        relatedElements.forEach(function(element) {
+          var href = element.href;
+          if (href && links.indexOf(href) === -1) {
             links.push(href);
           }
         });
         
         return links.slice(0, 10);
-      });
+      })()`);
       
       return urls;
     } catch (error) {
