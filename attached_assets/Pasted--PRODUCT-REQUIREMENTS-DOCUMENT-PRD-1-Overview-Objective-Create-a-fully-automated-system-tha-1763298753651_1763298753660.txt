@@ -1,0 +1,380 @@
+📄 PRODUCT REQUIREMENTS DOCUMENT (PRD)
+
+1. Overview & Objective
+
+Create a fully automated system that:
+
+1. Launches YouTube Shorts in Incognito mode.
+
+
+2. Scrolls Shorts feed automatically, just like a human looking for potential niches manually.
+
+
+3. Detects “viral candidates” using engagement metrics + fast growth indicators.
+
+
+4. Opens promising videos in new Incognito tabs (max 10 tabs).
+
+
+5. From each opened video, collects all related Shorts and filters them using the same criteria.
+
+
+6. Opens the best ones in additional Incognito tabs (without exceeding the 10-tab limit).
+
+
+7. Aggregates all discovered videos and extracts:
+
+Title
+
+Channel
+
+Publish date
+
+Views
+
+Likes
+
+Comments
+
+Engagement velocity (views/minute or views/hour if possible)
+
+
+
+8. Groups the videos into niche clusters based on:
+
+Similar titles
+
+Repeated patterns
+
+Topics
+
+Audio/sound reuse
+
+
+
+9. Identifies top competitors in that niche.
+
+
+10. Outputs a full Niche Report including best examples, reasoning, and related trends.
+
+
+
+
+---
+
+2. Features (Detailed Requirements)
+
+2.1 Automation & Browser Control
+
+Use Puppeteer or Playwright with Incognito contexts.
+
+Automatically navigate to youtube.com/shorts.
+
+Implement continuous scrolling (simulate swipes).
+
+Implement delay randomization to avoid detection.
+
+Monitor each video as it appears.
+
+
+
+---
+
+2.2 Viral-Candidate Detection Logic
+
+For each short encountered:
+
+Retrieve:
+
+View count
+
+Likes
+
+Time since posting
+
+Comments
+
+
+Calculate:
+
+Engagement rate = (likes + comments) / views
+
+Velocity = views / hours since post
+
+
+A video qualifies as “viral candidate” if:
+
+Posted within last 24–72 hours
+
+Views above threshold (e.g., > 50k)
+
+Engagement rate above threshold (e.g., > 5%)
+
+OR velocity is high compared to median
+
+
+
+When a video qualifies:
+
+Auto-like the video.
+
+Open it in a new Incognito tab (limit: max 10 tabs total).
+
+
+
+---
+
+2.3 Related Videos Extraction
+
+When a video is opened:
+
+Scrape its “Related Shorts” section (side panel or feed below).
+
+Apply same viral-candidate logic.
+
+Open additional tabs (without exceeding 10 tabs).
+
+Store all metadata.
+
+
+
+---
+
+2.4 Data Structuring
+
+For every found Short: Save:
+
+{
+  "title": "",
+  "channel": "",
+  "views": "",
+  "likes": "",
+  "comments": "",
+  "publish_date": "",
+  "video_url": "",
+  "engagement_rate": "",
+  "velocity": "",
+  "audio_name": "",
+  "hashtags": [],
+  "description_keywords": []
+}
+
+
+---
+
+2.5 Niche Discovery Logic
+
+After processing all tabs:
+
+Cluster videos based on similarity of:
+
+Keywords in titles
+
+Hashtags
+
+Audio name
+
+Repeated themes
+
+
+Identify repeated topics with ≥ 3 videos as a potential niche.
+
+
+
+---
+
+2.6 Competitor Detection
+
+For each niche cluster:
+
+List top channels repeatedly appearing in results.
+
+Analyze:
+
+Their subscriber count (optional, if accessible)
+
+Posting frequency
+
+Average engagement
+
+
+Add these as “competitors” in the final report.
+
+
+
+---
+
+2.7 Final Output (Niche Report)
+
+The final output must be generated automatically and include:
+
+A. Summary
+
+Number of videos analyzed
+
+Number of niche clusters found
+
+Top niche recommendation
+
+
+B. Detailed Niche Breakdown
+
+For each niche:
+
+Niche description
+
+Why it’s trending
+
+Engagement metrics summary
+
+List of top videos (with metrics)
+
+Competitor channels
+
+Recommended angle to enter niche
+
+
+C. Export
+
+Provide data in:
+
+JSON
+
+CSV
+
+Human-readable markdown report
+
+
+
+---
+
+3. Architecture Requirements
+
+3.1 Components
+
+1. Browser automation module
+
+
+2. Video analysis module
+
+
+3. Related-videos scraper
+
+
+4. Niche clustering engine (can use Mistral or Gemini API)
+
+
+5. Report generation module
+
+
+
+3.2 AI Integration (Mistral or Gemini)
+
+Use the model for:
+
+Clustering videos into niches
+
+Summarizing niche descriptions
+
+Extracting theme/domain from titles and comments
+
+Writing descriptive niche reports
+
+
+
+---
+
+4. Technical Requirements
+
+Backend in Node.js or Python.
+
+Use Puppeteer/Playwright for browser control.
+
+Use the YouTube DOM, not the API.
+
+Include functions to avoid bot detection:
+
+Randomized waits
+
+Random mouse movements
+
+Human-like scroll intervals
+
+
+
+
+---
+
+5. User Flow
+
+1. User runs the script.
+
+
+2. Browser launches in Incognito.
+
+
+3. System auto-scrolls YouTube Shorts feed.
+
+
+4. Detects viral candidates → opens them in tabs.
+
+
+5. Analyzes related videos.
+
+
+6. Gathers all data.
+
+
+7. AI clusters niches.
+
+
+8. Generates niche report.
+
+
+9. Outputs files.
+
+
+
+
+---
+
+6. Deliverables
+
+The Replit AI agent must deliver:
+
+Complete working code (multi-file project).
+
+Instructions on environment variables (for Mistral/Gemini keys).
+
+Working automation that launches YouTube in incognito and processes niches.
+
+A final output folder containing:
+
+JSON data file
+
+CSV file
+
+Markdown report
+
+
+Clear README explaining how to run the tool.
+
+
+
+---
+
+7. Stretch Features (Optional)
+
+If time allows:
+
+UI dashboard (simple HTML or React).
+
+Realtime visualization of found niches.
+
+Auto-rerun every 12 hours.
+
+
+
+---
+
+End of PRD. Build the full system according to this document.
